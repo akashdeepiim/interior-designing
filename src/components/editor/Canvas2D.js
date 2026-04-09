@@ -203,7 +203,16 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
             key={`door-${i}`}
             x={door.x}
             y={door.y}
-            draggable={isSelected}
+            draggable={true}
+            onClick={(e) => { e.cancelBubble = true; onSelect(); }}
+            onDblClick={(e) => {
+              e.cancelBubble = true;
+              const newDoors = [...room.doors];
+              newDoors.splice(i, 1);
+              onUpdate({ doors: newDoors });
+            }}
+            onMouseEnter={(e) => { e.target.getStage().container().style.cursor = 'grab'; }}
+            onMouseLeave={(e) => { e.target.getStage().container().style.cursor = 'default'; }}
             onDragEnd={(e) => {
               e.cancelBubble = true;
               if (!hasPolygon) return;
@@ -215,6 +224,8 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
               e.target.x(sn ? sn.x : door.x); e.target.y(sn ? sn.y : door.y);
             }}
           >
+            {/* Invisible hit area */}
+            <Rect x={-15} y={-10} width={30} height={20} fill="transparent" />
             <Rect x={-(door.width || 12) / 2} y={-3} width={door.width || 12} height={6} fill="#10b981" cornerRadius={2} />
             <Rect x={-2} y={-2} width={4} height={4} fill="#059669" cornerRadius={1} />
           </Group>
@@ -226,7 +237,16 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
             key={`win-${i}`}
             x={win.x}
             y={win.y}
-            draggable={isSelected}
+            draggable={true}
+            onClick={(e) => { e.cancelBubble = true; onSelect(); }}
+            onDblClick={(e) => {
+              e.cancelBubble = true;
+              const newWins = [...room.windows];
+              newWins.splice(i, 1);
+              onUpdate({ windows: newWins });
+            }}
+            onMouseEnter={(e) => { e.target.getStage().container().style.cursor = 'grab'; }}
+            onMouseLeave={(e) => { e.target.getStage().container().style.cursor = 'default'; }}
             onDragEnd={(e) => {
               e.cancelBubble = true;
               if (!hasPolygon) return;
@@ -238,7 +258,7 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
               e.target.x(sn ? sn.x : win.x); e.target.y(sn ? sn.y : win.y);
             }}
           >
-            <Line points={[-(win.width || 15) / 2, 0, (win.width || 15) / 2, 0]} stroke="#38bdf8" strokeWidth={5} dash={[6, 4]} />
+            <Line points={[-(win.width || 15) / 2, 0, (win.width || 15) / 2, 0]} stroke="#38bdf8" strokeWidth={5} dash={[6, 4]} hitStrokeWidth={20} />
           </Group>
         ))}
       </Group>
