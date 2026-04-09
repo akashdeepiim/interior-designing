@@ -39,19 +39,27 @@ function GridLayer({ width, height, visible }) {
   return <Layer listening={false}>{lines}</Layer>;
 }
 
-function RoomShape({ room, isSelected, onSelect }) {
+function RoomShape({ room, isSelected, onSelect, onUpdate }) {
+  const shapeRef = useRef(null);
+  const trRef = useRef(null);
+
+  useEffect(() => {
+    if (isSelected && trRef.current && shapeRef.current && !(room.points && room.points.length >= 3)) {
+      trRef.current.nodes([shapeRef.current]);
+      trRef.current.getLayer().batchDraw();
+    }
+  }, [isSelected, room.points]);
+
   const roomType = room.type?.toLowerCase() || '';
   const colorKey = Object.keys(ROOM_COLORS).find((k) => roomType.includes(k)) || 'default';
   const { fill: fillColor, stroke: strokeColor } = ROOM_COLORS[colorKey];
 
-  // Polygon points as flat array [x1, y1, x2, y2, ...]
   const hasPolygon = room.points && room.points.length >= 3;
   const flatPoints = useMemo(() => {
     if (!hasPolygon) return null;
     return room.points.flatMap((p) => [p.x, p.y]);
   }, [room.points, hasPolygon]);
 
-  // Label position: centroid of polygon or center of bounding box
   const labelPos = useMemo(() => {
     if (hasPolygon) {
       const cx = room.points.reduce((s, p) => s + p.x, 0) / room.points.length;
@@ -68,23 +76,59 @@ function RoomShape({ room, isSelected, onSelect }) {
   const labelW = label.length * fontSize * 0.55 + 12;
   const labelH = fontSize + 8;
 
+  const handleDragEnd = (e) => {
+    const node = e.target;
+    // We only process if the dragged node is the main shape (Line or Rect)
+    if (node.name() === 'roomShape') {
+      const dx = node.x();
+      const dy = node.y();
+      if (hasPolygon) {
+        const newPts = room.points.map((p) => ({ x: p.x + dx, y: p.y + dy }));
+        onUpdate({ points: newPts });
+      } else {
+        onUpdate({ x: room.x + dx, y: room.y + dy });
+      }
+      node.x(0);
+      node.y(0);
+    }
+  };
+
+  const handleTransformEnd = (e) => {
+    const node = shapeRef.current;
+    if (node) {
+      const scaleX = node.scaleX();
+      const scaleY = node.scaleY();
+      node.scaleX(1);
+      node.scaleY(1);
+      onUpdate({
+        x: node.x(),
+        y: node.y(),
+        width: Math.max(5, node.width() * scaleX),
+        height: Math.max(5, node.height() * scaleY),
+      });
+    }
+  };
+
   return (
     <>
       <Group>
         {hasPolygon ? (
-          /* Polygon room shape */
           <Line
+            name="roomShape"
             points={flatPoints}
             fill={fillColor}
             stroke={isSelected ? '#7c3aed' : strokeColor}
             strokeWidth={isSelected ? 2.5 : 1.5}
             closed
+            draggable
             onClick={onSelect}
             onTap={onSelect}
+            onDragEnd={handleDragEnd}
           />
         ) : (
-          /* Rectangle fallback */
           <Rect
+            name="roomShape"
+            ref={shapeRef}
             x={room.x}
             y={room.y}
             width={room.width}
@@ -93,12 +137,14 @@ function RoomShape({ room, isSelected, onSelect }) {
             stroke={isSelected ? '#7c3aed' : strokeColor}
             strokeWidth={isSelected ? 2.5 : 1.5}
             cornerRadius={2}
+            draggable
             onClick={onSelect}
             onTap={onSelect}
+            onDragEnd={handleDragEnd}
+            onTransformEnd={handleTransformEnd}
           />
         )}
 
-        {/* Label background */}
         <Rect
           x={labelPos.x - labelW / 2}
           y={labelPos.y - labelH / 2}
@@ -119,53 +165,39 @@ function RoomShape({ room, isSelected, onSelect }) {
           listening={false}
         />
 
-        {/* Door markers */}
         {(room.doors || []).map((door, i) => (
           <Group key={`door-${i}`}>
-            <Rect
-              x={door.x - (door.width || 12) / 2}
-              y={door.y - 3}
-              width={door.width || 12}
-              height={6}
-              fill="#10b981"
-              cornerRadius={2}
-              listening={false}
-            />
-            <Rect
-              x={door.x - 2}
-              y={door.y - 2}
-              width={4}
-              height={4}
-              fill="#059669"
-              cornerRadius={1}
-              listening={false}
-            />
+            <Rect x={door.x - (door.width || 12) / 2} y={door.y - 3} width={door.width || 12} height={6} fill="#10b981" cornerRadius={2} listening={false} />
+            <Rect x={door.x - 2} y={door.y - 2} width={4} height={4} fill="#059669" cornerRadius={1} listening={false} />
           </Group>
         ))}
 
-        {/* Window markers */}
         {(room.windows || []).map((win, i) => (
           <Group key={`win-${i}`}>
-            <Line
-              points={[win.x - (win.width || 15) / 2, win.y, win.x + (win.width || 15) / 2, win.y]}
-              stroke="#38bdf8"
-              strokeWidth={5}
-              dash={[6, 4]}
-              listening={false}
-            />
+            <Line points={[win.x - (win.width || 15) / 2, win.y, win.x + (win.width || 15) / 2, win.y]} stroke="#38bdf8" strokeWidth={5} dash={[6, 4]} listening={false} />
           </Group>
         ))}
       </Group>
+
+      {isSelected && !hasPolygon && <Transformer ref={trRef} rotateEnabled={false} borderStroke="#7c3aed" anchorFill="#7c3aed" anchorStroke="#5b21b6" />}
 
       {isSelected && hasPolygon && room.points.map((pt, i) => (
         <Circle
           key={`vertex-${i}`}
           x={pt.x}
           y={pt.y}
-          radius={4}
+          radius={6}
           fill="#7c3aed"
-          stroke="#5b21b6"
-          strokeWidth={1}
+          stroke="#ffffff"
+          strokeWidth={2}
+          draggable
+          onDragMove={(e) => {
+            const newPoints = [...room.points];
+            newPoints[i] = { x: e.target.x(), y: e.target.y() };
+            onUpdate({ points: newPoints });
+          }}
+          // prevent stage dragging when interacting with vertex
+          onDragStart={(e) => e.cancelBubble = true}
         />
       ))}
     </>
@@ -263,6 +295,7 @@ export default function Canvas2D() {
               room={room}
               isSelected={selectedRoom === room.id}
               onSelect={() => setSelectedRoom(room.id)}
+              onUpdate={(updates) => updateRoom(room.id, updates)}
             />
           ))}
         </Layer>
