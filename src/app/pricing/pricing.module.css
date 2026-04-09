@@ -1,0 +1,119 @@
+.pricing {
+  min-height: calc(100vh - 57px);
+  padding: var(--space-12) var(--space-6);
+}
+
+.pricingInner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.pricingTitle {
+  text-align: center;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  margin-bottom: var(--space-3);
+}
+
+.pricingSubtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1.125rem;
+  margin-bottom: var(--space-10);
+}
+
+/* Plans */
+.plansGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-12);
+}
+
+.planCard {
+  padding: var(--space-6);
+  position: relative;
+  text-align: center;
+}
+
+.planHighlight {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 40px var(--primary-glow);
+}
+
+.planBadge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-4);
+  background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+}
+
+.planName {
+  font-size: 1.25rem;
+  margin-bottom: var(--space-3);
+}
+
+.planPrice {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: var(--space-5);
+}
+
+.planPeriod {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.planFeatures {
+  list-style: none;
+  text-align: left;
+  margin-bottom: var(--space-6);
+}
+
+.planFeatures li {
+  padding: var(--space-2) 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.planFeatures li::before {
+  content: '✓ ';
+  color: var(--accent-emerald);
+  font-weight: 600;
+}
+
+/* FAQ */
+.faq {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+}
+
+.faqItem h3 {
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.faqItem p {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .plansGrid { grid-template-columns: 1fr; }
+}

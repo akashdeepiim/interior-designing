@@ -1,0 +1,35 @@
+{
+  "name": "interior-designing",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^1.6.0",
+    "@auth/supabase-adapter": "^1.11.1",
+    "@prisma/client": "^5.22.0",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "@react-three/xr": "^6.6.29",
+    "@supabase/supabase-js": "^2.103.0",
+    "konva": "^10.2.3",
+    "next": "16.2.3",
+    "next-auth": "^5.0.0-beta.30",
+    "openai": "^6.34.0",
+    "pg": "^8.20.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-konva": "^19.2.3",
+    "three": "^0.183.2",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.2.3",
+    "prisma": "^5.22.0"
+  }
+}

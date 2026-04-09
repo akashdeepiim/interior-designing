@@ -1,0 +1,211 @@
+.editorPage {
+  display: flex;
+  height: calc(100vh - 57px);
+  overflow: hidden;
+}
+
+.editorMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.canvasArea {
+  flex: 1;
+  position: relative;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+/* Upload */
+.uploadOverlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 500px;
+  padding: var(--space-10) var(--space-6);
+  border: 2px dashed var(--border-glass);
+  border-radius: var(--radius-xl);
+  background: var(--bg-glass);
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease-out);
+}
+
+.dropZone:hover,
+.dropZoneActive {
+  border-color: var(--primary);
+  background: rgba(124, 58, 237, 0.05);
+  box-shadow: 0 0 40px var(--primary-glow);
+}
+
+.dropIcon {
+  font-size: 3rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+.dropTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.dropSubtitle {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.dropFormats {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.formatTag {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.688rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.fileInput {
+  display: none;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.toolGroup {
+  display: flex;
+  gap: var(--space-1);
+  padding-right: var(--space-3);
+  border-right: 1px solid var(--border-subtle);
+  margin-right: var(--space-3);
+}
+
+.toolBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.toolBtn:hover {
+  background: var(--bg-glass);
+  color: var(--text-primary);
+}
+
+.toolBtnActive {
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--primary-light);
+}
+
+.toolSpacer {
+  flex: 1;
+}
+
+.toolLabel {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-right: var(--space-2);
+}
+
+.zoomDisplay {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-width: 48px;
+  text-align: center;
+}
+
+/* Room info sidebar entries */
+.roomList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.roomItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.813rem;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.roomItem:hover {
+  border-color: var(--border-glass);
+  background: var(--bg-glass-hover);
+}
+
+.roomItemActive {
+  border-color: var(--primary);
+  background: rgba(124, 58, 237, 0.1);
+}
+
+.roomLabel {
+  font-weight: 500;
+}
+
+.roomType {
+  font-size: 0.688rem;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.emptyState {
+  text-align: center;
+  padding: var(--space-6);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.proceedBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.proceedInfo {
+  font-size: 0.813rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .editorPage { flex-direction: column; }
+}
