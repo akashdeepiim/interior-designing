@@ -6,8 +6,8 @@ An AI-powered interior design platform inspired by Planner 5D. Users upload floo
 ## Tech Stack
 - **Framework**: Next.js 16 (App Router, `src/` directory)
 - **Auth**: NextAuth v5 (Auth.js) + Google SSO
-- **Database**: Prisma v5 ORM + Supabase PostgreSQL
-- **2D Editor**: Konva.js + react-konva
+- **Database**: Supabase PostgreSQL (via `@supabase/supabase-js`)
+- **2D Editor**: Konva.js + react-konva (Polygon-based vector engine)
 - **3D Viewer**: React Three Fiber + @react-three/drei
 - **VR**: @react-three/xr + GLTFExporter (Meta Quest compatible)
 - **AI**: OpenAI API (GPT Image 1 for generation, GPT-4o for analysis)
@@ -18,7 +18,8 @@ An AI-powered interior design platform inspired by Planner 5D. Users upload floo
 ## Key Decisions
 - Freemium model: 1 free design, then paid upgrade
 - 3D exports as GLTF/GLB for Quest VR headset viewing
-- Supabase for managed PostgreSQL (free tier: 500MB, 50k MAU)
+- Supabase for managed PostgreSQL (bypassing Prisma for direct `supabaseAdmin` calls)
+- Advanced map editing: Polygon extraction instead of rectangle mapping for complex layouts.
 - Vercel deployment target
 - JavaScript (not TypeScript) for simplicity
 
@@ -33,10 +34,10 @@ An AI-powered interior design platform inspired by Planner 5D. Users upload floo
 - Server Components default, `'use client'` only when needed
 - Zustand for cross-component state (editor, design, viewer)
 - API routes proxy AI calls (never expose keys client-side)
-- Prisma singleton in `src/lib/prisma.js`
+- Middlewares protect `/dashboard`, `/editor`, etc.
 
 ## Important Paths
 - Auth config: `src/auth.js`
-- Prisma schema: `prisma/schema.prisma`
+- SQL Schema: `supabase/migrations/001_init.sql`
 - Design tokens: `src/app/globals.css`
 - API routes: `src/app/api/`
