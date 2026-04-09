@@ -5,6 +5,8 @@ import styles from './Editor.module.css';
 const TOOLS = [
   { id: 'select', icon: '🔲', label: 'Select / Pan' },
   { id: 'rectangle', icon: '⬜', label: 'Draw Room' },
+  { id: 'add_door', icon: '🚪', label: 'Add Door' },
+  { id: 'add_window', icon: '🪟', label: 'Add Window' },
 ];
 
 export default function ToolBar() {

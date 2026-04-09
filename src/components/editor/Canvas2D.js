@@ -27,6 +27,38 @@ const ROOM_COLORS = {
   default: { fill: 'rgba(255,255,255,0.15)', stroke: 'rgba(255,255,255,0.4)' },
 };
 
+function snapToEdge(x, y, points) {
+  if (!points || points.length < 3) return null;
+  let closestDist = Infinity;
+  let closestPoint = { x, y };
+  let wallIndex = 0;
+
+  for (let i = 0; i < points.length; i++) {
+    const p1 = points[i];
+    const p2 = points[(i + 1) % points.length];
+
+    const len2 = (p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2;
+    if (len2 === 0) continue;
+
+    let t = ((x - p1.x) * (p2.x - p1.x) + (y - p1.y) * (p2.y - p1.y)) / len2;
+    t = Math.max(0, Math.min(1, t));
+
+    const projX = p1.x + t * (p2.x - p1.x);
+    const projY = p1.y + t * (p2.y - p1.y);
+    const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2);
+
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestPoint = { x: projX, y: projY };
+      wallIndex = i;
+    }
+  }
+
+  // If dragged far away from edge, delete it
+  if (closestDist > 60) return null;
+  return { ...closestPoint, wallIndex };
+}
+
 function GridLayer({ width, height, visible }) {
   if (!visible) return null;
   const lines = [];
@@ -78,7 +110,7 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
 
   const handleDragEnd = (e) => {
     const node = e.target;
-    // We only process if the dragged node is the main shape (Line or Rect)
+    // We only process if the dragged node is the main shape
     if (node.name() === 'roomShape') {
       const dx = node.x();
       const dy = node.y();
@@ -165,41 +197,97 @@ function RoomShape({ room, isSelected, onSelect, onUpdate }) {
           listening={false}
         />
 
+        {/* Doors */}
         {(room.doors || []).map((door, i) => (
-          <Group key={`door-${i}`}>
-            <Rect x={door.x - (door.width || 12) / 2} y={door.y - 3} width={door.width || 12} height={6} fill="#10b981" cornerRadius={2} listening={false} />
-            <Rect x={door.x - 2} y={door.y - 2} width={4} height={4} fill="#059669" cornerRadius={1} listening={false} />
+          <Group
+            key={`door-${i}`}
+            x={door.x}
+            y={door.y}
+            draggable={isSelected}
+            onDragEnd={(e) => {
+              e.cancelBubble = true;
+              if (!hasPolygon) return;
+              const sn = snapToEdge(e.target.x(), e.target.y(), room.points);
+              const newDoors = [...room.doors];
+              if (!sn) newDoors.splice(i, 1);
+              else newDoors[i] = { ...door, x: sn.x, y: sn.y, wallIndex: sn.wallIndex };
+              onUpdate({ doors: newDoors });
+              e.target.x(sn ? sn.x : door.x); e.target.y(sn ? sn.y : door.y);
+            }}
+          >
+            <Rect x={-(door.width || 12) / 2} y={-3} width={door.width || 12} height={6} fill="#10b981" cornerRadius={2} />
+            <Rect x={-2} y={-2} width={4} height={4} fill="#059669" cornerRadius={1} />
           </Group>
         ))}
 
+        {/* Windows */}
         {(room.windows || []).map((win, i) => (
-          <Group key={`win-${i}`}>
-            <Line points={[win.x - (win.width || 15) / 2, win.y, win.x + (win.width || 15) / 2, win.y]} stroke="#38bdf8" strokeWidth={5} dash={[6, 4]} listening={false} />
+          <Group
+            key={`win-${i}`}
+            x={win.x}
+            y={win.y}
+            draggable={isSelected}
+            onDragEnd={(e) => {
+              e.cancelBubble = true;
+              if (!hasPolygon) return;
+              const sn = snapToEdge(e.target.x(), e.target.y(), room.points);
+              const newWins = [...room.windows];
+              if (!sn) newWins.splice(i, 1);
+              else newWins[i] = { ...win, x: sn.x, y: sn.y, wallIndex: sn.wallIndex };
+              onUpdate({ windows: newWins });
+              e.target.x(sn ? sn.x : win.x); e.target.y(sn ? sn.y : win.y);
+            }}
+          >
+            <Line points={[-(win.width || 15) / 2, 0, (win.width || 15) / 2, 0]} stroke="#38bdf8" strokeWidth={5} dash={[6, 4]} />
           </Group>
         ))}
       </Group>
 
       {isSelected && !hasPolygon && <Transformer ref={trRef} rotateEnabled={false} borderStroke="#7c3aed" anchorFill="#7c3aed" anchorStroke="#5b21b6" />}
 
-      {isSelected && hasPolygon && room.points.map((pt, i) => (
-        <Circle
-          key={`vertex-${i}`}
-          x={pt.x}
-          y={pt.y}
-          radius={6}
-          fill="#7c3aed"
-          stroke="#ffffff"
-          strokeWidth={2}
-          draggable
-          onDragMove={(e) => {
-            const newPoints = [...room.points];
-            newPoints[i] = { x: e.target.x(), y: e.target.y() };
-            onUpdate({ points: newPoints });
-          }}
-          // prevent stage dragging when interacting with vertex
-          onDragStart={(e) => e.cancelBubble = true}
-        />
-      ))}
+      {/* Polygon Interactive Handles */}
+      {isSelected && hasPolygon && room.points.map((pt, i) => {
+        const nextPt = room.points[(i + 1) % room.points.length];
+        const midX = (pt.x + nextPt.x) / 2;
+        const midY = (pt.y + nextPt.y) / 2;
+        return (
+          <Group key={`handles-${i}`}>
+            {/* Edge split (midpoint) handle */}
+            <Circle
+              x={midX}
+              y={midY}
+              radius={4}
+              fill="#ffffff"
+              stroke="#10b981"
+              strokeWidth={2}
+              onMouseEnter={(e) => { e.target.getStage().container().style.cursor = 'crosshair'; }}
+              onMouseLeave={(e) => { e.target.getStage().container().style.cursor = 'default'; }}
+              onClick={(e) => {
+                e.cancelBubble = true;
+                const newPoints = [...room.points];
+                newPoints.splice(i + 1, 0, { x: midX, y: midY });
+                onUpdate({ points: newPoints });
+              }}
+            />
+            {/* Vertex drag handle */}
+            <Circle
+              x={pt.x}
+              y={pt.y}
+              radius={6}
+              fill="#7c3aed"
+              stroke="#ffffff"
+              strokeWidth={2}
+              draggable
+              onDragMove={(e) => {
+                const newPoints = [...room.points];
+                newPoints[i] = { x: e.target.x(), y: e.target.y() };
+                onUpdate({ points: newPoints });
+              }}
+              onDragStart={(e) => e.cancelBubble = true}
+            />
+          </Group>
+        );
+      })}
     </>
   );
 }
@@ -209,7 +297,7 @@ export default function Canvas2D() {
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
   const { floorPlanImage, rooms, walls, doors, windows, selectedRoom, zoom, panOffset, gridVisible, selectedTool } = useEditorStore();
-  const { setSelectedRoom, updateRoom, addRoom, setZoom, setPanOffset } = useEditorStore();
+  const { setSelectedRoom, updateRoom, addRoom, setZoom, setPanOffset, setSelectedTool } = useEditorStore();
 
   const [bgImage, setBgImage] = useState(null);
 
@@ -239,22 +327,43 @@ export default function Canvas2D() {
   }, [zoom, setZoom]);
 
   const handleStageClick = useCallback((e) => {
+    const pointer = e.target.getStage().getPointerPosition();
+    const px = pointer.x / zoom - panOffset.x;
+    const py = pointer.y / zoom - panOffset.y;
+
     if (selectedTool === 'select') {
       if (e.target === e.target.getStage()) setSelectedRoom(null);
       return;
     }
+
     if (selectedTool === 'rectangle') {
-      const pointer = e.target.getStage().getPointerPosition();
       addRoom({
         type: 'living-room',
         label: 'New Room',
-        x: pointer.x / zoom - panOffset.x,
-        y: pointer.y / zoom - panOffset.y,
+        x: px,
+        y: py,
         width: 120,
         height: 100,
       });
+      setSelectedTool('select');
+      return;
     }
-  }, [selectedTool, zoom, panOffset, addRoom, setSelectedRoom]);
+
+    // Tools for adding features to walls
+    if (selectedTool === 'add_door' || selectedTool === 'add_window') {
+      const targetRoom = rooms.find((r) => r.id === selectedRoom) || rooms[0];
+      if (!targetRoom || !(targetRoom.points && targetRoom.points.length >= 3)) return;
+
+      const sn = snapToEdge(px, py, targetRoom.points);
+      if (sn) {
+        const prop = selectedTool === 'add_door' ? 'doors' : 'windows';
+        const items = [...(targetRoom[prop] || [])];
+        items.push({ x: sn.x, y: sn.y, width: 25, wallIndex: sn.wallIndex });
+        updateRoom(targetRoom.id, { [prop]: items });
+      }
+      setSelectedTool('select');
+    }
+  }, [selectedTool, zoom, panOffset, addRoom, setSelectedRoom, setSelectedTool, rooms, selectedRoom]);
 
   return (
     <div ref={containerRef} className={styles.canvasArea}>
