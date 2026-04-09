@@ -81,21 +81,23 @@ export default async function DashboardPage() {
           {projectList.length > 0 ? (
             <div className={styles.projectsGrid}>
               {projectList.map((project) => (
-                <Card key={project.id} hover className={styles.projectCard}>
-                  <div className={styles.projectThumb}>
-                    {project.designs?.[0]?.image_url ? (
-                      <img src={project.designs[0].image_url} alt={project.name} />
-                    ) : (
-                      <div className={styles.projectPlaceholder}>📐</div>
-                    )}
-                  </div>
-                  <div className={styles.projectInfo}>
-                    <h3 className={styles.projectName}>{project.name}</h3>
-                    <p className={styles.projectMeta}>
-                      {project.designs?.length || 0} design{(project.designs?.length || 0) !== 1 ? 's' : ''} · {new Date(project.updated_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                </Card>
+                <Link key={project.id} href="/design" style={{ textDecoration: 'none', color: 'inherit' }}>
+                  <Card hover className={styles.projectCard}>
+                    <div className={styles.projectThumb}>
+                      {project.designs?.[0]?.image_url ? (
+                        <img src={project.designs[0].image_url} alt={project.name} />
+                      ) : (
+                        <div className={styles.projectPlaceholder}>📐</div>
+                      )}
+                    </div>
+                    <div className={styles.projectInfo}>
+                      <h3 className={styles.projectName}>{project.name}</h3>
+                      <p className={styles.projectMeta}>
+                        {project.designs?.length || 0} design{(project.designs?.length || 0) !== 1 ? 's' : ''} · {new Date(project.updated_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </Card>
+                </Link>
               ))}
             </div>
           ) : (
